@@ -8,6 +8,7 @@ using System.Text;
 using Jose;
 using Jose.keys;
 using Xunit;
+using Xunit.Sdk;
 using Xunit.Abstractions;
 #if NETCOREAPP
 using Newtonsoft.Json.Linq;
@@ -26,6 +27,63 @@ namespace UnitTests
 
         // The binary payload is a blob consisting of all possible byte values.
         private static readonly byte[] BinaryPayload = Enumerable.Range(byte.MinValue, byte.MaxValue + 1).Select(i => (byte)i).ToArray();
+
+#if NET10_0_OR_GREATER
+        // Known ML-DSA-44 JWS fixture generated locally with an empty context.
+        private const string MLDsa44PublicKey =
+                "/PTqqKDk2AP3U/dv7wXNUAVnm2WEByJoXJH837NZN7Bxc7nVY5ESeMk9Lp6lbeC3NhW4Au9dMhJRVReUhpY3ys4Wtubd3EIfwWB6" +
+                "Cb7vmnQHuQSbZgfGLNl4d9WbYr4dVrTTdeIbOXi+F+P26P4YoFjk5Dk/o278OoPOHIjAcuU+AMj4qe3xlB7e833lBo6o4poo1kas" +
+                "BYIJNyCgg0Dql+QK0oUSFlGGlBHostrWXswQ1hLfkv18L4o+KQHOT0YtOEGhnlEWqvBCvU/1YfLdYKqrNnuIUAJ7fNBUbmoLKI5T" +
+                "TCgckQupgU4zU73cNw7v2sqOyUGhTunnwmFaGb3It5uoBZttcMklY9dygjrR5Quo+EOKJdnVzgBMGh2pX9DfziYeT81W6xD5zLrF" +
+                "C+1Y5sHVSzDOVFxlyXa0ytGFlmCyJurmYHpDAb4PYnUiDKKRmJW2+8xFKZC46NhqD2U0ntVd0yhfoKCki1qx/KZ4lqP0LfBmpWdG" +
+                "7kjB5SyEwoIRBhXL0UsFW20TTxBIKZpqLNR9wXOOVdd3+3EargKcRB5Dtr2jM4Igue73Mr7RHdbXbHUm5b7ctzCvMToMdRSRtpm6" +
+                "OitfsPChkRePJFSqMDIfIsUnJAYenOUf9grSZZhBcxlnYpLowUY1h8LTtUZ986BM00DjJYEdpZAlLRtKcqQizM3wqe3t6aVC3UWa" +
+                "cVqbkLRAZftVvyZMi4gJv3OuBfS10qavXwoFqDfI+UpsKSoxayfkWwqbufagNJAmacF/N4ehK9FlyAA/Lb+BpkQOG4Ym9l23Mpx4" +
+                "GGyn+nHy6sCXdNwTXaO0sxfBh7q3EZAD3FXqrDReNESUON/LETm1zAzjIaFx6lKjuUQOKn3gUcDZWyCkkQ9TBvnKQ5Tqrhg43nQr" +
+                "S+toVsieWW6tJBRCXTjL4onKsm/GIl2hCPRXGnR849WXCzEGpKtBa710Ch+cDrPyd7UIiVb4PSnTnoCpTuJuQli67w5+dEZlsB9t" +
+                "Fmd/+LOeaHR+oHDCYkTKgwdijrdBYODeq26LKnd95Umwu8DN1VovJtdDRTJBOjOWpKz7tKTBtzALlH6PCkm6y718TC/tyJMOAfgP" +
+                "gUUw+noPSL/OsPOEpxHJkTk4VCDElal3HTlpUTIMuzbvUCdJfIfUzZlXqx5qU92kkfdBeLx016v4W3l4UoY2V2cq9AsX/OKMFXiP" +
+                "8tUftm1u/jMse/3CgxsKY55JnPw44swCepBdiiHKrgU1/mT5LzEFa5xPFrNdmA2pqp5Z7tSdzlSzPjrHk2Va02buCUgJeiKpbF1B" +
+                "LpzFCpZpj4lQeYQzvxgsCQ5hqq23cpLqSlFYnQ8pBK8wVUKSSliay2L48HsnyJ5TpcwxIWMiUYMPtY3Q+Bd4x+AiOw9sDkG1FyT+" +
+                "W/sFCjez86SiwEDAXLwBGw+BXeGhC76D9kuwtt3WdUBavj711BIwz1ejafyu5cgGagx78N05KtdtOLVks3tSyfs+BSLWub2WDXnA" +
+                "IUadXUiVYSQwcOrmjrt+nF5vQUgP1ednl6qm4ko85n2ULbtuZ7Ig1A/sPEnf48ysBDgO72dkPNYrVMbvg6cJfej+oFSiM6O49qEK" +
+                "fLhcPxVBcA5SZw0MFr2o27/X0VVSed5F/I3sJjKKUBkIu+40D1TgXWoOtnO9QC4e+8dIo8qt4muWqblXhLO5xpbwcBJ2pF9j81qP" +
+                "mexIgRa1boSVcUzymL2VTt+xc5qUZb7WhIAV8MVwHhWkGS+OcQ==";
+        private const string MLDsa44Token =
+                "eyJhbGciOiJNTC1EU0EtNDQiLCJ0eXAiOiJKV1QifQ.eyJoZWxsbyI6ICJ3b3JsZCJ9.dBhgLB0HRBgxrZDCqi7l208Ku9L5tc2H" +
+                "YuzGtBQ8za9dub0gVOc67DIyQHQ_-H71Ryh8u5r6u8euJcejcpbsBFbdAdnnsLN9er4yNhThP6435NBnVRx-mScih4RknaI-_oOz" +
+                "3TN_ZqlVFNkYXFwblOiRXO4dZfXvFdL93w788cyLPVThwdQJPQZhnEPnGGF7NoYue4WKIBGB-CE6TLx7drHLAmWPtojVJaHjWMrm" +
+                "uM_oKwp9rwwV5kY_LqYrlphk3Qi5jnfAJ49xFASMhyV4xzmtTyajSpMansTmao8cqYIjBZPrVLD-KGBoDAJzagSOsUf1Uz-OWj7P" +
+                "TiHuh29FaAQJLXL-7HM2BKdWdxjTK-VCbQOeUes0X_459ga6dUDlbh_U0sUwEgSOliqlpgXqGCu9xDGqF-sGR4b8YJodZWFTI--M" +
+                "byjagKsAcbli7rbIvIY_rRa24JseiFmh7sF0l-BSFRL6-QLInXpRp_0Dh_QPc8qw8NMzvrPyxVT2fcOZixPZaXaKwcrbzxKz7BtB" +
+                "5CfnLMbTao0cS0ucOz9RG5SjiHH8OzTz3pRFMb6Z_dlBhFaUfMk5RVMYSLG1S-3kLHfPIKow_nKj-W4zOwFDhdKkFDE-xl9SRQk_" +
+                "QeTWK9nyi3mPsyVlxig6viMSYPdwdarkHjh9XAAhMqfro5JgnC7SKMi9BSAoRPCq1M_enjI9Kaki8ynJLF013MAYCUdZz9c2TFVS" +
+                "FBsWjJ-LNjU7X0nuLhoOBXBL5jfxwWILBumaC-zaWnehHe03jISBW1hmNLaXHOFpszYEfo1GkySsRBBYYck1IKp7631c3DA3HMFA" +
+                "ppt1vdMAB4FcAmR2pRW9rgIv0OVznjlT_mUx38X2pWivIHx95MUe3Z9no93oo5kOMTLkm0dW9wKGVczLVyIeO_fCSdptohRedXfe" +
+                "oGDJqwXg246UvF6mjzeHGcf9uQr2blLisQZKBGLkVl9INdSE5TWadkQWa9Zyi0WWfnZjhimZ4MbeBdVG0MQJGSBaiscXKJ9kk5KC" +
+                "Umj-Viif0KXbsFUa5Aeo13bumF0G3NkVoAeWpa9CW8DaZGHn-73-gCeMH3EzvGipy9vuLqIKF3vdLotmBiqpBVguzQCTs-j7ILwy" +
+                "lVyQ8VqRewE-MIfbeuOGxn-Ew9wD1_Zx5rD_ijd2YCndwzFdCxnM3M_O-hjbOHQzeEEal94hpnS3UsXplXMV72vLGW-yr9tuG35C" +
+                "NNWpfYTnftpCpKD9BeoOplOxf9PsOR5eWu7bJVmFYMNfpchstW2lBMqabQ-8IQO3gN7TWNOniLjBqjy_AnU8tQcQQkdkx-yzouSS" +
+                "slqHyMR5epJCKjTrjqSr7Z7rj6x2cjJjcb94Re-1_MqpqVz8ENH2pIgU2_w3HIvgJ8gz_4Br6UXOTsq92bzYtwVfWYrA_wkj4ml_" +
+                "KXXnMnDrEhtsMT02cqqoDzICJnO2RCOd5dVP-bzLxkAmczwOX4-xWB1yceUGDGi-tQW2uwLG_1gm0w7BEHBOoPDEuf4IXlbNMa8o" +
+                "okeojVZllMT9BrZzsOkXCHt0iDhqxAXo3nbLukzLR2uFVS5tG3AzRKVr197Enp8h_kpJ801_cgggkzCII3vwoqS8BPT7n9x2qUd_" +
+                "9T92Eawc1hTe1cu65c2E2NCtqyAeDaopqe3BpMQa0RX40u6fbz_d-RYt-7I7uMm7FRrMfKVhsC30D9tej1TL7TNXGSWsTcH_QFgq" +
+                "j6y4lVZBU8zQGRKOMPyAoliOJJDzZNFT41DXGQ4f4hbZbyn6b7eNsjc0dSJbJuRWgdvBb9UeVB086pcErxZZs3JqxHMOChO_-dtM" +
+                "p36SqH1j2ROHR0mKirMvHHMouZ_ULp3QXck8r2Bdkk0epinScQXSar62TG9tmXnmGb-EAINHmRJ9dGE2aHT5mmgdDSHfkLkeXko2" +
+                "rd65XrimH1wiUTK9WrdWCRHeZDfD_dT-YMelrmKbs5cF6hc3-F-rsDLHMGXCTYDO6nbhJjuzIdKEDUgN3JhbkU9HJD2vHXD2jUKy" +
+                "4Jzto23eL1He9NWRG0xFbAFPFVmkEh5cALcVizq6CLAPSR-OzAQ2QUHOpwzrR55l3KtMQnSiqgyWusAePYNzkS7WhHN7lYotjCb5" +
+                "wqJZDUsgve2Z15blnosV12bnMdo1OY3TrNxBpgqym4YbsZ-Cxtz0MbYUyZaDOx7Efu12-xORnOORg1qs6jgoSlDMSry8WDWu0-Zx" +
+                "l1vcbXUvA--h0xRZCddKZ3SuTs7mWljLB9jncUwAi3TDheFp7Ss1GQBw1OOvDj4MK5y9e4AVXz7vfS5rdaCnTzKP0gH3PsHRJutO" +
+                "CM7dbQ026u_BKOpI1IoWD1JMDMPfpLPoNcte1YWzQ8LkWquASdGNi1pr5LjgyciKsUAGVHy3DIm7eJ25sSN2g4TWpRRWJ4U4y56d" +
+                "0NwllN_IMlXc6tB2oRqTCGvUbFCdRyLFlKysbBd58gHIJ3aMSWXHKMSTdeqsOYZ9jIvGVjnFijFyF-Q3Uosur5dtDhx4L_OaOR4-" +
+                "Cv7SDdCEfJtZcpO7eHILqhL76lwWlvRIY_arybsSuuikCczsRHLQa49HrYjq9PKGjMl59gmIe7WbVgPY0fNX2FyLdAey0pZ-JnXQ" +
+                "7h1kQgbr_DT1umIVan5-BD2QshKqgCPUZTC4uxOaPC6f42_W-_JjLt7WcRMtS8UCewL8YJOfQEjjjsyFqH1cdQ--yH04gDwwrmd1" +
+                "ffucj-oc7VEJD08-R-H-aACDLDIh9QrYX8LkqZUVYPtO6YNL3lnT8xI0H39c1WfcXV_hy2Siyicii2mwu-jTj9X3QDhxz8Wz9G39" +
+                "STg65SIX82KlTpYh7ozIb0YC6KIUjeT-1ITzR-SlWkQhwDqNUSBwCT8n8OrxSRjV-9XyP-NYhGvbQOrw8YFYJnUoKoCcxnETi0TH" +
+                "A_Z4OmHFhlLil9DxY4MXrwmAs26DrZ4L4A91I2p12o4jyQfvW8U1muxs8fU-1kmrv3GN18BVmutnZc6i_8Pmdaca6gCGoqkf2_xi" +
+                "3C0-SEPn4UZLR8IcAc5vrDzL9sdQkXkMPZTIf_0Obl5IS9OlGavOnLDVOzZknczXZMtBdtWuXjMUcynVKt1VZHeBiY2Qoa21tsXV" +
+                "298BDlNdX2NudH-muMHDxObpBxccHzd2h6CqudfnAQUWHD1EVLPDyNbh5vIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8fKzk";
+#endif
 
         private readonly TestConsole Console;
         private ITestSuiteUtils testSuiteUtils;
@@ -179,6 +237,21 @@ namespace UnitTests
 
             Assert.Equal(BinaryPayload, payload);
         }
+
+#if NET10_0_OR_GREATER
+        [Fact]
+        public void DecodeMLDSA44()
+        {
+            Skip.IfNot(MLDsa.IsSupported, "ML-DSA is not supported on this platform.");
+
+            using MLDsa publicKey = MLDsa.ImportMLDsaPublicKey(MLDsaAlgorithm.MLDsa44, Convert.FromBase64String(MLDsa44PublicKey));
+            var settings = new JwtSettings().RegisterJws("ML-DSA-44", new MLDsaUsingAlgorithm(MLDsaAlgorithm.MLDsa44));
+
+            string json = Jose.JWT.Decode(MLDsa44Token, publicKey, settings: settings);
+
+            Assert.Equal(@"{""hello"": ""world""}", json);
+        }
+#endif
 
         [Fact]
         public void DecodeHS256()
@@ -624,6 +697,27 @@ namespace UnitTests
             Assert.Equal("eyJhbGciOiJIUzM4NCIsInR5cCI6IkpXVCJ9.eyJoZWxsbyI6ICJ3b3JsZCJ9.VjsBP04wkLVQ9SXqN0qe-J7FHQPGhnMAXnQvVEUdDh8wsvWNEN4wVlSkGuWIIk-b", token);
             Assert.Equal(json, Jose.JWT.Decode(token, Encoding.UTF8.GetBytes(key)));
         }
+
+#if NET10_0_OR_GREATER
+        [Fact]
+        public void EncodeMLDSA44()
+        {
+            Skip.IfNot(MLDsa.IsSupported, "ML-DSA is not supported on this platform.");
+
+            string json = @"{""hello"": ""world""}";
+            using MLDsa privateKey = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa44);
+            using MLDsa publicKey = MLDsa.ImportMLDsaPublicKey(MLDsaAlgorithm.MLDsa44, privateKey.ExportMLDsaPublicKey());
+            var settings = new JwtSettings().RegisterJws("ML-DSA-44", new MLDsaUsingAlgorithm(MLDsaAlgorithm.MLDsa44));
+
+            string token = Jose.JWT.Encode(json, privateKey, "ML-DSA-44", settings: settings);
+            string[] parts = token.Split('.');
+
+            Assert.Equal(3, parts.Length);
+            Assert.Equal("eyJhbGciOiJNTC1EU0EtNDQiLCJ0eXAiOiJKV1QifQ", parts[0]);
+            Assert.Equal("eyJoZWxsbyI6ICJ3b3JsZCJ9", parts[1]);
+            Assert.True(publicKey.VerifyData(Encoding.ASCII.GetBytes(parts[0] + "." + parts[1]), Base64Url.Decode(parts[2]), Array.Empty<byte>()));
+        }
+#endif
 
         [Fact]
         public void EncodeHS512()
